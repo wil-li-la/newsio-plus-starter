@@ -171,7 +171,7 @@ def parse_args():
 
 
 def clean_records(records):
-    """丟掉沒有繁中重點的資料 — 約 12%% 的原始資料 zh_bullets 是空的，
+    """丟掉沒有繁中重點的資料 — 約 12% 的原始資料 zh_bullets 是空的，
     留著會教模型「有時候不用輸出重點」。回傳 (乾淨資料, 丟掉筆數)。"""
     kept = [r for r in records
             if (r.get("zh_bullets") or []) and str(r.get("zh_title") or "").strip()]
@@ -280,7 +280,7 @@ def main():
         gradient_accumulation_steps=grad_accum,
         learning_rate=args.lr,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.03,
+        warmup_steps=0.03,   # 小於 1 代表「總步數的 3%」；transformers 5.15 起已沒有 warmup_ratio
         logging_steps=20,
         # 有驗證集就每個 epoch 評估一次，印出 eval loss（看有沒有 overfit）。
         eval_strategy="epoch" if eval_dataset is not None else "no",

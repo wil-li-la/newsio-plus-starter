@@ -10,11 +10,11 @@
   ascii_words  — 輸出裡長度≥4 的英文字串平均數量（像 "早期-access" 這種沒翻到的殘留；
                  GPT/OpenAI/API 這類專有名詞保留是正常的，所以這個只當參考）
 
-⚠️ 注意：train_lora.py 是「全部 14,746 筆」都拿去訓練的，沒有預留驗證集。
-   所以這裡抽樣到的資料「模型訓練時看過」，chrF 偏高是正常的 —
-   它比較能說明「有沒有學到 Newsio 的風格對應」，而不是純粹的「對新資料的類推能力」。
-   想要乾淨的類推分數，要用 --holdout：只評估「訓練時被跳過的尾端資料」
-   （搭配 train_lora.py --max-samples <N> 一起用）。
+注意：不加 --holdout 時，抽到的資料大多是「模型訓練時看過」的
+   （train_lora.py 預設只留 5% 當驗證集，這支腳本不知道是哪 5%），chrF 會偏高。
+   想知道模型對沒看過的新聞翻得如何，訓練時先留下檔案尾端，再只評估尾端：
+     python train_lora.py --max-samples 14000
+     python eval_translate.py --holdout --n 200
 """
 
 import argparse
@@ -36,7 +36,8 @@ ADAPTER_DIR = os.path.join("out", "adapter")
 DATA_PATH = os.path.join("data", "train.jsonl")
 
 # 常見「只在簡體用」的字（用來偵測模型不小心吐簡體）。不是完整表，但足以當訊號。
-SIMPLIFIED_ONLY = set("开发释产运动电报华应众亿万与后台价类过还这来对应门问间时长东车马鸟龙"
+# 不放「台」和「后」：台灣、平台、皇后在繁體也這樣寫，放進來會把正確的翻譯算成錯。
+SIMPLIFIED_ONLY = set("开发释产运动电报华应众亿万与价类过还这来对应门问间时长东车马鸟龙"
                       "语说读书爱国关战权归汇团队实现历标签网络优质")
 
 
